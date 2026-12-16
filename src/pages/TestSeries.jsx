@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowLeft, CheckCircle2 } from 'lucide-react'
 import SEO from '../components/SEO.jsx'
 import TextField from '../components/apply/fields/TextField.jsx'
 import SelectField from '../components/apply/fields/SelectField.jsx'
@@ -130,9 +131,37 @@ export default function TestSeries() {
         )}
 
         {step === 3 && (
-          <div className="text-center mt-8">
-            <p className="text-brand-ink mb-6">Thank you, {form.fullName}. Your registration has been submitted and your payment will be verified.</p>
-            <Link to="/platform" className="text-sm font-semibold text-brand-rust">Back to C³ Platform</Link>
+          <div className="max-w-lg mx-auto mt-3 bg-brand-cream rounded-2xl border border-brand-border p-6 text-center">
+            <CheckCircle2 className="w-14 h-14 mx-auto text-green-600" aria-hidden="true" />
+            <h2 className="font-serif text-2xl text-brand-ink mt-3">Registration Submitted</h2>
+            <p className="text-sm text-brand-muted mt-1">Thank you, {form.fullName}.</p>
+            <span className="inline-block mt-3 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1">
+              Payment verification pending
+            </span>
+
+            <dl className="mt-4 bg-white rounded-xl border border-brand-border divide-y divide-brand-border text-left text-sm">
+              {[
+                ['Exam', form.examName],
+                ['Transaction No.', form.transactionRef],
+                ['Email', form.email],
+                ['WhatsApp', form.whatsapp],
+              ].map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-4 px-4 py-2.5">
+                  <dt className="text-brand-muted">{label}</dt>
+                  <dd className="font-semibold text-brand-ink text-right break-all">{value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <p className="text-sm text-brand-muted mt-4">
+              We will check your payment and email you the result. For questions, contact us below.
+            </p>
+            <Link
+              to="/platform"
+              className="mt-4 inline-flex items-center gap-2 bg-brand-rust text-white px-6 py-3 rounded-lg text-sm font-semibold hover:bg-brand-rustDark transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" /> Back to C³ Platform
+            </Link>
           </div>
         )}
 
