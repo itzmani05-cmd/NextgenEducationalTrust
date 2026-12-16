@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import { ArrowLeft, CheckCircle2 } from 'lucide-react'
 import SEO from '../components/SEO.jsx'
 import TextField from '../components/apply/fields/TextField.jsx'
@@ -59,9 +60,10 @@ export default function TestSeries() {
     try {
       await submitTestSeriesRegistration(form)
       setStep(3)
+      toast.success('Registration submitted.')
       window.scrollTo(0, 0)
     } catch (err) {
-      setError(err.message)
+      toast.error(err.message)
     } finally {
       setSubmitting(false)
     }
@@ -154,7 +156,7 @@ export default function TestSeries() {
             </dl>
 
             <p className="text-sm text-brand-muted mt-4">
-              We will check your payment and email you the result. For questions, contact us below.
+              We will check your payment, and you will receive an email within two days. For questions, contact us below.
             </p>
             <Link
               to="/platform"

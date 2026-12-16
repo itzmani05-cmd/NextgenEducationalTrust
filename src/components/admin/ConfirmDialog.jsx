@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-export default function ConfirmDialog({ open, title, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', tone = 'default', onConfirm, onCancel }) {
+export default function ConfirmDialog({ open, title, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', tone = 'default', onConfirm, onCancel, children, confirmDisabled = false }) {
   useEffect(() => {
     if (!open) return
     const onKeyDown = (e) => e.key === 'Escape' && onCancel()
@@ -25,6 +25,7 @@ export default function ConfirmDialog({ open, title, message, confirmLabel = 'Co
       >
         {title && <h3 className="font-bold text-brand-text mb-2">{title}</h3>}
         <p className="text-sm text-brand-muted leading-relaxed">{message}</p>
+        {children}
         <div className="flex items-center justify-end gap-3 mt-6">
           <button
             type="button"
@@ -36,8 +37,9 @@ export default function ConfirmDialog({ open, title, message, confirmLabel = 'Co
           <button
             type="button"
             onClick={onConfirm}
-            autoFocus
-            className={`px-4 py-2 rounded-lg text-sm font-semibold text-white transition-colors ${
+            autoFocus={!children}
+            disabled={confirmDisabled}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold text-white transition-colors disabled:opacity-40 ${
               tone === 'danger' ? 'bg-brand-red hover:bg-brand-redDark' : 'bg-brand-navy hover:brightness-110'
             }`}
           >

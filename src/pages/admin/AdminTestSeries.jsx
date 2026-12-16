@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'react-toastify'
+import ConfirmDialog from '../../components/admin/ConfirmDialog.jsx'
 import { useAdminAuth } from '../../context/AdminAuthContext.jsx'
 import { listTestSeriesRegistrations, getTestSeriesScreenshotUrl, updateTestSeriesStatus, AuthError } from '../../utils/adminApi.js'
 import ErrorBanner from '../../components/admin/ErrorBanner.jsx'
@@ -32,6 +34,8 @@ export default function AdminTestSeries() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [savingId, setSavingId] = useState(null)
+  const [decision, setDecision] = useState(null) // { row, status } while the popup is open
+  const [reason, setReason] = useState('')
 
   const fail = (err) => (err instanceof AuthError ? logout() : setError(err.message))
 
@@ -46,22 +50,24 @@ export default function AdminTestSeries() {
     }
   }, [token, logout])
 
-  const setStatus = async (row, status) => {
-    let reason
-    if (status === 'verified') {
-      if (!window.confirm(`Mark the payment from ${row.fullName} as verified? An email will be sent to ${row.email}.`)) return
-    } else {
-      reason = window.prompt(`Reason for rejecting the payment from ${row.fullName} (this is emailed to them):`)?.trim()
-      if (!reason) return
-    }
+  const askStatus = (row, status) => {
+    setReason('')
+    setDecision({ row, status })
+  }
+
+  const confirmStatus = async () => {
+    const { row, status } = decision
+    setDecision(null)
     setError('')
     setSavingId(row.id)
     try {
-      const updated = await updateTestSeriesStatus(token, row.id, status, reason)
+      const updated = await updateTestSeriesStatus(token, row.id, status, reason.trim())
       setRows((prev) => prev.map((r) => (r.id === row.id ? updated : r)))
-      if (!updated.emailSent) setError(`Status saved, but the email to ${row.email} could not be sent.`)
+      if (updated.emailSent) toast.success(`Marked as ${status}. Email sent to ${row.email}.`)
+      else toast.warn(`Marked as ${status}, but the email to ${row.email} could not be sent.`)
     } catch (err) {
-      fail(err)
+      if (err instanceof AuthError) logout()
+      else toast.error(err.message)
     } finally {
       setSavingId(null)
     }
@@ -191,7 +197,7 @@ export default function AdminTestSeries() {
                       {r.status !== 'verified' && (
                         <button
                           type="button"
-                          onClick={() => setStatus(r, 'verified')}
+                          onClick={() => askStatus(r, 'verified')}
                           disabled={savingId === r.id}
                           className="rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
                         >
@@ -201,7 +207,7 @@ export default function AdminTestSeries() {
                       {r.status !== 'rejected' && (
                         <button
                           type="button"
-                          onClick={() => setStatus(r, 'rejected')}
+                          onClick={() => askStatus(r, 'rejected')}
                           disabled={savingId === r.id}
                           className="rounded-lg border border-red-700 px-3 py-1.5 text-xs font-semibold text-red-700 disabled:opacity-40"
                         >
@@ -227,6 +233,33 @@ export default function AdminTestSeries() {
           itemLabel="registrations"
         />
       </div>
+
+      <ConfirmDialog
+        open={Boolean(decision)}
+        title={decision?.status === 'verified' ? 'Verify payment' : 'Reject payment'}
+        message={
+          decision?.status === 'verified'
+            ? `Mark the payment from ${decision?.row.fullName} as verified? An email will be sent to ${decision?.row.email}.`
+            : `Why are you rejecting the payment from ${decision?.row.fullName}? This reason is emailed to ${decision?.row.email}.`
+        }
+        confirmLabel={decision?.status === 'verified' ? 'Verify' : 'Reject'}
+        tone={decision?.status === 'rejected' ? 'danger' : 'default'}
+        confirmDisabled={decision?.status === 'rejected' && !reason.trim()}
+        onConfirm={confirmStatus}
+        onCancel={() => setDecision(null)}
+      >
+        {decision?.status === 'rejected' && (
+          <textarea
+            autoFocus
+            rows={3}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            aria-label="Rejection reason"
+            placeholder="Reason for rejection"
+            className="mt-3 w-full rounded-lg border border-brand-border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy/30"
+          />
+        )}
+      </ConfirmDialog>
     </div>
   )
 }

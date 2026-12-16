@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
+import { toast } from 'react-toastify'
+import ConfirmDialog from '../../components/admin/ConfirmDialog.jsx'
 import { Clock, CheckCircle2, Hourglass, IndianRupee, Pencil, Trash2, Plus } from 'lucide-react'
 import { createMyWorkLog, deleteMyWorkLog, listMyWorkLogs, updateMyWorkLog } from '../../utils/staffApi.js'
 import { WORK_LOG_STATUS, currentMonth, formatMinutes, monthLabel, recentMonths, shortDate, todayISO } from '../../components/staff/staffConstants.js'
@@ -32,6 +34,7 @@ export default function StaffHours() {
   const [editingId, setEditingId] = useState(null)
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
+  const [logToDelete, setLogToDelete] = useState(null)
 
   useEffect(() => {
     let cancelled = false
@@ -96,13 +99,14 @@ export default function StaffHours() {
   }
 
   const handleDelete = async (log) => {
-    if (!window.confirm(`Delete ${formatMinutes(log.minutes)} on ${formatExpenseDate(log.date)}?`)) return
+    setLogToDelete(null)
     try {
       await guard(() => deleteMyWorkLog(token, log.id))
       setLogs((prev) => prev.filter((l) => l.id !== log.id))
       if (editingId === log.id) resetForm()
+      toast.success('Entry deleted.')
     } catch (err) {
-      setError(err.message || 'Failed to delete.')
+      toast.error(err.message || 'Failed to delete.')
     }
   }
 
@@ -206,7 +210,7 @@ export default function StaffHours() {
                       <button type="button" onClick={() => startEdit(log)} className="p-1.5 rounded-lg text-brand-muted hover:bg-brand-surface hover:text-brand-navy" aria-label="Edit entry" title={log.status === 'rejected' ? 'Edit and resubmit' : 'Edit'}>
                         <Pencil className="w-4 h-4" />
                       </button>
-                      <button type="button" onClick={() => handleDelete(log)} className="p-1.5 rounded-lg text-brand-muted hover:bg-brand-surface hover:text-brand-red" aria-label="Delete entry" title="Delete">
+                      <button type="button" onClick={() => setLogToDelete(log)} className="p-1.5 rounded-lg text-brand-muted hover:bg-brand-surface hover:text-brand-red" aria-label="Delete entry" title="Delete">
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
@@ -217,6 +221,16 @@ export default function StaffHours() {
           </ul>
         )}
       </div>
+
+      <ConfirmDialog
+        open={Boolean(logToDelete)}
+        title="Delete entry"
+        message={logToDelete ? `Delete ${formatMinutes(logToDelete.minutes)} on ${formatExpenseDate(logToDelete.date)}?` : ''}
+        confirmLabel="Delete"
+        tone="danger"
+        onConfirm={() => handleDelete(logToDelete)}
+        onCancel={() => setLogToDelete(null)}
+      />
     </div>
   )
 }

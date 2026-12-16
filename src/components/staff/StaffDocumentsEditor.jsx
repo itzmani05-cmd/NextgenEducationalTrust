@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { toast } from 'react-toastify'
+import ConfirmDialog from '../admin/ConfirmDialog.jsx'
 import { Upload, FileText, Eye, Trash2, Loader2, CheckCircle2, Plus } from 'lucide-react'
 import { STAFF_DOCUMENT_KINDS, STAFF_DOCUMENT_MAX_BYTES, shrinkImage } from './staffConstants.js'
 
@@ -40,6 +42,7 @@ function UploadButton({ kind, label, onPick, busy }) {
 export default function StaffDocumentsEditor({ documents, onUpload, onDelete, onView }) {
   const [busyKind, setBusyKind] = useState(null)
   const [errors, setErrors] = useState({})
+  const [pending, setPending] = useState(null) // { kind, doc } awaiting removal
 
   const run = async (kindKey, fn) => {
     setBusyKind(kindKey)
@@ -62,9 +65,15 @@ export default function StaffDocumentsEditor({ documents, onUpload, onDelete, on
     })
   }
 
-  const remove = (kind) => (doc) => {
-    if (!window.confirm(`Remove "${doc.fileName}"?`)) return
-    run(kind.key, () => onDelete(doc.id))
+  const remove = (kind) => (doc) => setPending({ kind, doc })
+
+  const confirmRemove = () => {
+    const { kind, doc } = pending
+    setPending(null)
+    run(kind.key, async () => {
+      await onDelete(doc.id)
+      toast.success('Document removed.')
+    })
   }
 
   return (
@@ -100,6 +109,15 @@ export default function StaffDocumentsEditor({ documents, onUpload, onDelete, on
           </div>
         )
       })}
+      <ConfirmDialog
+        open={Boolean(pending)}
+        title="Remove document"
+        message={`Remove "${pending?.doc.fileName}"?`}
+        confirmLabel="Remove"
+        tone="danger"
+        onConfirm={confirmRemove}
+        onCancel={() => setPending(null)}
+      />
     </div>
   )
 }
