@@ -4,7 +4,14 @@ import { listTestSeriesRegistrations, getTestSeriesScreenshotUrl, updateTestSeri
 import ErrorBanner from '../../components/admin/ErrorBanner.jsx'
 import Pagination from '../../components/admin/Pagination.jsx'
 
-const COLUMNS = ['Name', 'Email', 'WhatsApp', 'Exam', 'Date of Birth', 'Transaction No.', 'Submitted', 'Screenshot', 'Status', 'Actions']
+const COLUMNS = ['Applicant', 'Contact', 'Exam', 'Payment', 'Status', 'Actions']
+
+const FILTERS = [
+  { value: '', label: 'All' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'verified', label: 'Verified' },
+  { value: 'rejected', label: 'Rejected' },
+]
 
 const STATUS_CLASSES = {
   pending: 'bg-amber-100 text-amber-800',
@@ -19,6 +26,7 @@ export default function AdminTestSeries() {
   const { token, logout } = useAdminAuth()
   const [rows, setRows] = useState([])
   const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   const [loading, setLoading] = useState(true)
@@ -76,10 +84,13 @@ export default function AdminTestSeries() {
   }
 
   const q = search.trim().toLowerCase()
-  const filtered = rows.filter((r) =>
-    [r.fullName, r.email, r.whatsapp, r.transactionRef].some((v) => v.toLowerCase().includes(q)),
+  const filtered = rows.filter(
+    (r) =>
+      (!statusFilter || r.status === statusFilter) &&
+      [r.fullName, r.email, r.whatsapp, r.transactionRef].some((v) => v.toLowerCase().includes(q)),
   )
-  const visible = filtered.slice((page - 1) * pageSize, page * pageSize)
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize)))
+  const visible = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
   return (
     <div className="max-w-7xl 3xl:max-w-[1600px] mx-auto px-6 py-10">
@@ -87,6 +98,28 @@ export default function AdminTestSeries() {
       <p className="text-brand-muted text-sm mb-6">
         {loading ? 'Loading…' : `${filtered.length} ${filtered.length === 1 ? 'registration' : 'registrations'}`}
       </p>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+        {FILTERS.map(({ value, label }) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={statusFilter === value}
+            onClick={() => {
+              setStatusFilter(value)
+              setPage(1)
+            }}
+            className={`text-left bg-white rounded-xl border p-4 transition-colors ${
+              statusFilter === value ? 'border-brand-navy ring-1 ring-brand-navy' : 'border-brand-border hover:border-brand-navy'
+            }`}
+          >
+            <span className="block text-xs font-semibold uppercase tracking-wide text-brand-muted">{label}</span>
+            <span className="block text-2xl font-bold text-brand-navy mt-1">
+              {loading ? '–' : rows.filter((r) => !value || r.status === value).length}
+            </span>
+          </button>
+        ))}
+      </div>
 
       <input
         type="search"
@@ -121,17 +154,30 @@ export default function AdminTestSeries() {
                 </tr>
               )}
               {visible.map((r) => (
-                <tr key={r.id} className="border-b border-brand-border last:border-0 text-brand-text">
-                  <td className="px-5 py-3 font-medium">{r.fullName}</td>
-                  <td className="px-5 py-3">{r.email}</td>
-                  <td className="px-5 py-3">{r.whatsapp}</td>
-                  <td className="px-5 py-3">{r.examName}</td>
-                  <td className="px-5 py-3">{formatDob(r.dob)}</td>
-                  <td className="px-5 py-3">{r.transactionRef}</td>
-                  <td className="px-5 py-3">{new Date(r.createdAt).toLocaleDateString('en-IN')}</td>
+                <tr key={r.id} className="border-b border-brand-border last:border-0 text-brand-text align-top hover:bg-brand-surface">
                   <td className="px-5 py-3">
-                    <button type="button" onClick={() => viewScreenshot(r.id)} className="font-semibold text-brand-navy hover:underline">
-                      View
+                    <span className="block font-semibold">{r.fullName}</span>
+                    <span className="block text-xs text-brand-muted mt-0.5">DOB {formatDob(r.dob)}</span>
+                  </td>
+                  <td className="px-5 py-3">
+                    <a href={`mailto:${r.email}`} className="block break-all hover:underline">{r.email}</a>
+                    <a
+                      href={`https://wa.me/91${r.whatsapp}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block text-xs font-semibold text-green-700 mt-0.5 hover:underline"
+                    >
+                      WhatsApp {r.whatsapp}
+                    </a>
+                  </td>
+                  <td className="px-5 py-3">
+                    <span className="block">{r.examName}</span>
+                    <span className="block text-xs text-brand-muted mt-0.5">Applied {new Date(r.createdAt).toLocaleDateString('en-IN')}</span>
+                  </td>
+                  <td className="px-5 py-3">
+                    <span className="block font-mono text-xs break-all">{r.transactionRef}</span>
+                    <button type="button" onClick={() => viewScreenshot(r.id)} className="text-xs font-semibold text-brand-navy mt-1 hover:underline">
+                      View screenshot
                     </button>
                   </td>
                   <td className="px-5 py-3">
@@ -170,7 +216,7 @@ export default function AdminTestSeries() {
           </table>
         </div>
         <Pagination
-          page={page}
+          page={currentPage}
           pageSize={pageSize}
           total={filtered.length}
           onPageChange={setPage}
