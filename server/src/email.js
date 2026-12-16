@@ -91,3 +91,28 @@ export async function sendPaymentRejectedEmail(application, payment) {
     `,
   })
 }
+
+// Test series details come from a public form, so escape them before putting them in HTML.
+const escapeHtml = (value) =>
+  String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+
+export async function sendTestSeriesDecisionEmail(registration) {
+  const isVerified = registration.status === 'verified'
+  const exam = escapeHtml(registration.examName)
+
+  const body = isVerified
+    ? `<p>Your payment for the <strong>${exam}</strong> test series has been <strong>verified</strong>. Your registration is confirmed.</p>`
+    : `<p>We were unable to verify your payment for the <strong>${exam}</strong> test series. Reason: <strong>${escapeHtml(registration.rejectionReason)}</strong></p>
+       <p>Please contact us so we can help: <a href="${SITE_URL}/contact">${SITE_URL}/contact</a></p>`
+
+  await send({
+    to: registration.email,
+    subject: isVerified ? 'Your Test Series Registration Is Confirmed' : 'Action Needed: Your Test Series Payment',
+    html: `
+      <p>Dear ${escapeHtml(registration.fullName)},</p>
+      ${body}
+      <p>Transaction number: ${escapeHtml(registration.transactionRef)}</p>
+      <p>${TRUST_SIGNOFF}</p>
+    `,
+  })
+}

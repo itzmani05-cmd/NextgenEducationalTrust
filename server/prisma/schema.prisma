@@ -414,3 +414,22 @@ model StaffPayout {
   @@index([staffId])
   @@map("staff_payouts")
 }
+
+model TestSeriesRegistration {
+  id             String   @id @default(uuid())
+  createdAt      DateTime @default(now())
+  fullName       String
+  email          String
+  whatsapp       String
+  examName       String
+  dob            String
+  transactionRef String   @unique
+  screenshotPath String
+
+  status          DonationStatus @default(pending)
+  verifiedByEmail String?
+  verifiedAt      DateTime?
+  rejectionReason String?
+
+  @@map("test_series_registrations")
+}

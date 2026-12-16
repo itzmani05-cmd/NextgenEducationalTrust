@@ -22,12 +22,20 @@ export default function HeroSection() {
             examination skills of students aspiring for State and Central Government Services and
             GATE examinations.
           </p>
-          <Link
-            to="/apply"
-            className="inline-flex items-center gap-2 bg-brand-rust text-white px-6 py-3.5 rounded-lg text-sm font-semibold hover:bg-brand-rustDark transition-colors"
-          >
-            Apply Now <ArrowRight className="w-4 h-4" />
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/apply"
+              className="inline-flex items-center gap-2 bg-brand-rust text-white px-6 py-3.5 rounded-lg text-sm font-semibold border border-brand-rust hover:bg-brand-rustDark transition-colors"
+            >
+              Apply for Exams <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              to="/test-series"
+              className="inline-flex items-center gap-2 text-brand-rust px-6 py-3.5 rounded-lg text-sm font-semibold border border-brand-rust hover:bg-brand-rust hover:text-white transition-colors"
+            >
+              Apply for Test Series <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
         </div>
 
         <ImageSlider

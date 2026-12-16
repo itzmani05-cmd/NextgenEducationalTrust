@@ -10,6 +10,7 @@ import expensesRouter from './routes/expenses.js'
 import staffAuthRouter from './routes/staffAuth.js'
 import staffPortalRouter from './routes/staffPortal.js'
 import staffAdminRouter from './routes/staffAdmin.js'
+import testSeriesRouter from './routes/testSeries.js'
 
 const app = express()
 const port = process.env.PORT || 4000
@@ -30,6 +31,7 @@ app.use('/api/expenses', expensesRouter)
 app.use('/api/staff-auth', staffAuthRouter)
 app.use('/api/staff', staffPortalRouter)
 app.use('/api/admin/staff', staffAdminRouter)
+app.use('/api/test-series', testSeriesRouter)
 
 app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {

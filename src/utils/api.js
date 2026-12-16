@@ -128,3 +128,16 @@ export async function lookupApplication(mobile, email) {
   }
   return body
 }
+
+export async function submitTestSeriesRegistration(fields) {
+  const formData = new FormData()
+  Object.entries(fields).forEach(([key, value]) => formData.append(key, value))
+
+  const res = await fetch(`${API_BASE_URL}/api/test-series`, { method: 'POST', body: formData })
+
+  const body = await res.json().catch(() => null)
+  if (!res.ok) {
+    throw new Error(body?.error || 'Failed to submit your registration.')
+  }
+  return body
+}

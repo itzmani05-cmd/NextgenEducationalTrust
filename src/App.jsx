@@ -11,6 +11,7 @@ const StatusCheck = lazy(() => import('./pages/StatusCheck.jsx'))
 const Profile = lazy(() => import('./pages/Profile.jsx'))
 const Payment = lazy(() => import('./pages/Payment.jsx'))
 const Donate = lazy(() => import('./pages/Donate.jsx'))
+const TestSeries = lazy(() => import('./pages/TestSeries.jsx'))
 const Login = lazy(() => import('./pages/Login.jsx'))
 const SignUp = lazy(() => import('./pages/SignUp.jsx'))
 const Contact = lazy(() => import('./pages/Contact.jsx'))
@@ -26,6 +27,7 @@ const AdminApplications = lazy(() => import('./pages/admin/AdminApplications.jsx
 const AdminApplicationDetail = lazy(() => import('./pages/admin/AdminApplicationDetail.jsx'))
 const AdminVerification = lazy(() => import('./pages/admin/AdminVerification.jsx'))
 const AdminDonations = lazy(() => import('./pages/admin/AdminDonations.jsx'))
+const AdminTestSeries = lazy(() => import('./pages/admin/AdminTestSeries.jsx'))
 const AdminExpenses = lazy(() => import('./pages/admin/AdminExpenses.jsx'))
 const AdminStaff = lazy(() => import('./pages/admin/AdminStaff.jsx'))
 const AdminStaffDetail = lazy(() => import('./pages/admin/AdminStaffDetail.jsx'))
@@ -65,6 +67,7 @@ function App() {
           <Route path="/profile" element={<Profile />} />
           <Route path="/payment" element={<Payment />} />
           <Route path="/donate" element={<Donate />} />
+          <Route path="/test-series" element={<TestSeries />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/faq" element={<Faq />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
@@ -89,6 +92,7 @@ function App() {
                   <Route path="verification" element={<AdminVerification />} />
                   <Route path="verification/:id" element={<AdminVerification />} />
                   <Route path="donations" element={<AdminDonations />} />
+                  <Route path="test-series" element={<AdminTestSeries />} />
                   <Route path="expenses" element={<AdminExpenses />} />
                   <Route path="staff" element={<AdminStaff />} />
                   <Route path="staff/:id" element={<AdminStaffDetail />} />

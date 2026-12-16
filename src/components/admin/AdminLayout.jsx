@@ -3,7 +3,7 @@ import { Outlet, NavLink, Navigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import {
   LayoutGrid, FileText, ShieldCheck, Calculator, Wallet, HelpCircle, LogOut, HeartHandshake, ReceiptIndianRupee, UsersRound,
-  Menu, X,
+  Menu, X, ClipboardList,
 } from 'lucide-react'
 import { useAdminAuth } from '../../context/AdminAuthContext.jsx'
 import { enOnly } from '../../i18n/bilingual.js'
@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { to: '/admin/applications?status=payment_submitted', label: enOnly('admin.nav.payments'), icon: Wallet },
   { to: '/admin/verification', label: enOnly('admin.nav.verification'), icon: ShieldCheck },
   { to: '/admin/donations', label: enOnly('admin.nav.donations'), icon: HeartHandshake },
+  { to: '/admin/test-series', label: 'Test Series', icon: ClipboardList },
   { to: '/admin/expenses', label: enOnly('admin.nav.expenses'), icon: ReceiptIndianRupee },
   { to: '/admin/staff', label: enOnly('admin.nav.staff'), icon: UsersRound },
 ]

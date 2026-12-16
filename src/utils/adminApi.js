@@ -210,3 +210,15 @@ export function listStaffPayouts(token, id) {
 export function createStaffPayout(token, id, data) {
   return request(`/api/admin/staff/${id}/payouts`, { token, method: 'POST', body: data })
 }
+
+export function listTestSeriesRegistrations(token) {
+  return request('/api/test-series', { token })
+}
+
+export function updateTestSeriesStatus(token, id, status, rejectionReason) {
+  return request(`/api/test-series/${id}/status`, { token, method: 'PATCH', body: { status, rejectionReason } })
+}
+
+export function getTestSeriesScreenshotUrl(token, id) {
+  return request(`/api/test-series/${id}/screenshot/signed-url`, { token })
+}
