@@ -9,11 +9,16 @@ import qrCode from '../assests/TestSeriesQR.jpeg'
 import { submitTestSeriesRegistration } from '../utils/api.js'
 
 const EXAM_OPTIONS = [{ value: 'AE Examination 2027', label: 'AE Examination 2027' }]
+// Fees in rupees. The server sets the real amount from batchType; keep in sync with BATCH_FEES in server/src/routes/testSeries.js.
+const BATCH_OPTIONS = [
+  { value: 'new', label: 'New Students', fee: 1000 },
+  { value: 'previous', label: 'Previous Batch AE Students (C Cube)', fee: 500 },
+]
 const MAX_SCREENSHOT_SIZE = 5 * 1024 * 1024
 
 const CONTACTS = [
-  { name: 'Afsal Anna C3', phone: '+91 88380 81320' },
-  { name: 'Kaavya Akka C3', phone: '+91 70103 84318' },
+  { name: 'Afsal', phone: '+91 88380 81320' },
+  { name: 'Kaavya', phone: '+91 70103 84318' },
 ]
 
 const initialForm = {
@@ -21,6 +26,7 @@ const initialForm = {
   email: '',
   whatsapp: '',
   examName: EXAM_OPTIONS[0].value,
+  batchType: BATCH_OPTIONS[0].value,
   dob: '',
   transactionRef: '',
   screenshot: null,
@@ -34,6 +40,8 @@ export default function TestSeries() {
   const [step, setStep] = useState(1)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  const fee = BATCH_OPTIONS.find((o) => o.value === form.batchType).fee
 
   const set = (field) => (value) => {
     setForm((prev) => ({ ...prev, [field]: value }))
@@ -81,7 +89,7 @@ export default function TestSeries() {
         {step < 3 && <p className="text-sm text-brand-muted text-center mb-3">Step {step} of 2</p>}
 
         {step === 1 && (
-          <form onSubmit={goToPayment} noValidate className="bg-brand-cream rounded-2xl p-5 border border-brand-border grid sm:grid-cols-2 gap-3">
+          <form onSubmit={goToPayment} noValidate className="question-counter bg-brand-cream rounded-2xl p-5 border border-brand-border grid sm:grid-cols-2 gap-3">
             <TextField label="Name" required value={form.fullName} onChange={set('fullName')} />
             <TextField label="Email ID" type="email" required value={form.email} onChange={set('email')} />
             <TextField
@@ -93,6 +101,7 @@ export default function TestSeries() {
               placeholder="10-digit WhatsApp number"
             />
             <SelectField label="Exam Name" required value={form.examName} onChange={set('examName')} options={EXAM_OPTIONS} />
+            <SelectField label="Type of Batch" required value={form.batchType} onChange={set('batchType')} options={BATCH_OPTIONS} />
             <TextField label="Date of Birth" type="date" required value={form.dob} onChange={set('dob')} />
             {error && <p className="text-sm text-brand-red sm:col-span-2">{error}</p>}
             <button type="submit" className={`${buttonClasses} sm:col-span-2`}>Next Step</button>
@@ -102,8 +111,10 @@ export default function TestSeries() {
         {step === 2 && (
           <form onSubmit={handleSubmit} noValidate className="bg-brand-cream rounded-2xl p-5 border border-brand-border grid sm:grid-cols-2 gap-5 items-center">
             <div className="flex flex-col items-center text-center">
+              <p className="text-sm text-brand-muted">Amount to pay</p>
+              <p className="font-serif text-3xl text-brand-ink mb-2">₹{fee.toLocaleString('en-IN')}</p>
               <img src={qrCode} alt="Scan to pay via UPI" className="h-[42vh] max-h-96 w-auto max-w-full object-contain rounded-xl border border-brand-border" />
-              <p className="text-xs text-brand-muted mt-2">Scan with any UPI app to pay, then fill in the details below.</p>
+              <p className="text-xs text-brand-muted mt-2">Scan with any UPI app to pay ₹{fee.toLocaleString('en-IN')}, then fill in the details below.</p>
             </div>
             <div className="space-y-3">
               <TextField label="Transaction Number" required value={form.transactionRef} onChange={set('transactionRef')} placeholder="UPI Ref / UTR number" />
@@ -125,6 +136,11 @@ export default function TestSeries() {
               <button type="submit" disabled={submitting} className={buttonClasses}>
                 {submitting ? 'Submitting…' : 'Submit'}
               </button>
+              {submitting && (
+                <p className="text-xs text-brand-muted text-center" role="status">
+                  Please wait a moment, we will send the email to you.
+                </p>
+              )}
               <button type="button" onClick={() => { setError(''); setStep(1) }} disabled={submitting} className="w-full text-sm font-semibold text-brand-muted">
                 Back
               </button>
@@ -144,6 +160,8 @@ export default function TestSeries() {
             <dl className="mt-4 bg-white rounded-xl border border-brand-border divide-y divide-brand-border text-left text-sm">
               {[
                 ['Exam', form.examName],
+                ['Batch', BATCH_OPTIONS.find((o) => o.value === form.batchType).label],
+                ['Amount', `₹${fee.toLocaleString('en-IN')}`],
                 ['Transaction No.', form.transactionRef],
                 ['Email', form.email],
                 ['WhatsApp', form.whatsapp],

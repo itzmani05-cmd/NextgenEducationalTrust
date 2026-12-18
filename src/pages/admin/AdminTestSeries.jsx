@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
+import { CheckCircle2, Clock, Search, Users, XCircle } from 'lucide-react'
 import ConfirmDialog from '../../components/admin/ConfirmDialog.jsx'
 import { useAdminAuth } from '../../context/AdminAuthContext.jsx'
 import { listTestSeriesRegistrations, getTestSeriesScreenshotUrl, updateTestSeriesStatus, AuthError } from '../../utils/adminApi.js'
@@ -9,10 +10,10 @@ import Pagination from '../../components/admin/Pagination.jsx'
 const COLUMNS = ['Applicant', 'Contact', 'Exam', 'Payment', 'Status', 'Actions']
 
 const FILTERS = [
-  { value: '', label: 'All' },
-  { value: 'pending', label: 'Pending' },
-  { value: 'verified', label: 'Verified' },
-  { value: 'rejected', label: 'Rejected' },
+  { value: '', label: 'All', icon: Users, accent: 'bg-blue-50 text-brand-navy' },
+  { value: 'pending', label: 'Pending', icon: Clock, accent: 'bg-amber-50 text-amber-700' },
+  { value: 'verified', label: 'Verified', icon: CheckCircle2, accent: 'bg-green-50 text-green-700' },
+  { value: 'rejected', label: 'Rejected', icon: XCircle, accent: 'bg-red-50 text-red-700' },
 ]
 
 const STATUS_CLASSES = {
@@ -100,13 +101,13 @@ export default function AdminTestSeries() {
 
   return (
     <div className="max-w-7xl 3xl:max-w-[1600px] mx-auto px-6 py-10">
-      <h1 className="text-2xl font-bold text-brand-navy mb-1">Test Series Registrations</h1>
-      <p className="text-brand-muted text-sm mb-6">
-        {loading ? 'Loading…' : `${filtered.length} ${filtered.length === 1 ? 'registration' : 'registrations'}`}
-      </p>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-brand-navy">Test Series Registrations</h1>
+        <p className="text-brand-muted text-sm mt-1">Review payment proofs and confirm each applicant's registration.</p>
+      </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-        {FILTERS.map(({ value, label }) => (
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        {FILTERS.map(({ value, label, icon: Icon, accent }) => (
           <button
             key={label}
             type="button"
@@ -115,37 +116,49 @@ export default function AdminTestSeries() {
               setStatusFilter(value)
               setPage(1)
             }}
-            className={`text-left bg-white rounded-xl border p-4 transition-colors ${
-              statusFilter === value ? 'border-brand-navy ring-1 ring-brand-navy' : 'border-brand-border hover:border-brand-navy'
+            className={`flex items-center gap-3 text-left bg-white rounded-xl border p-4 shadow-sm transition-all hover:shadow-md ${
+              statusFilter === value ? 'border-brand-navy ring-1 ring-brand-navy' : 'border-brand-border'
             }`}
           >
-            <span className="block text-xs font-semibold uppercase tracking-wide text-brand-muted">{label}</span>
-            <span className="block text-2xl font-bold text-brand-navy mt-1">
-              {loading ? '–' : rows.filter((r) => !value || r.status === value).length}
+            <span className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${accent}`}>
+              <Icon className="w-5 h-5" />
+            </span>
+            <span>
+              <span className="block text-2xl font-bold text-brand-text leading-tight tabular-nums">
+                {loading ? '–' : rows.filter((r) => !value || r.status === value).length}
+              </span>
+              <span className="block text-xs font-medium text-brand-muted">{label}</span>
             </span>
           </button>
         ))}
       </div>
 
-      <input
-        type="search"
-        value={search}
-        onChange={(e) => {
-          setSearch(e.target.value)
-          setPage(1)
-        }}
-        placeholder="Search name, email, phone or transaction number"
-        aria-label="Search registrations"
-        className="w-full sm:max-w-md mb-4 rounded-lg border border-brand-border bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy/30"
-      />
-
       <ErrorBanner message={error} />
 
-      <div className="bg-white border border-brand-border rounded-xl overflow-hidden">
+      <div className="bg-white border border-brand-border rounded-xl shadow-sm overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-brand-border">
+          <p className="text-sm font-semibold text-brand-text">
+            {loading ? 'Loading…' : `${filtered.length} ${filtered.length === 1 ? 'registration' : 'registrations'}`}
+          </p>
+          <label className="relative block w-full sm:w-80">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-muted" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value)
+                setPage(1)
+              }}
+              placeholder="Search name, email, phone or transaction"
+              aria-label="Search registrations"
+              className="w-full rounded-lg border border-brand-border bg-white pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy/30"
+            />
+          </label>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-brand-border text-left text-xs text-brand-muted uppercase tracking-wide">
+              <tr className="border-b border-brand-border bg-brand-surface/60 text-left text-xs text-brand-muted uppercase tracking-wide">
                 {COLUMNS.map((c) => (
                   <th key={c} className="px-5 py-3 font-semibold">{c}</th>
                 ))}
@@ -162,8 +175,15 @@ export default function AdminTestSeries() {
               {visible.map((r) => (
                 <tr key={r.id} className="border-b border-brand-border last:border-0 text-brand-text align-top hover:bg-brand-surface">
                   <td className="px-5 py-3">
-                    <span className="block font-semibold">{r.fullName}</span>
-                    <span className="block text-xs text-brand-muted mt-0.5">DOB {formatDob(r.dob)}</span>
+                    <div className="flex items-center gap-3">
+                      <span aria-hidden="true" className="w-9 h-9 rounded-full bg-brand-navy/10 text-brand-navy text-xs font-bold flex items-center justify-center shrink-0">
+                        {r.fullName.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}
+                      </span>
+                      <div>
+                        <span className="block font-semibold">{r.fullName}</span>
+                        <span className="block text-xs text-brand-muted mt-0.5">DOB {formatDob(r.dob)}</span>
+                      </div>
+                    </div>
                   </td>
                   <td className="px-5 py-3">
                     <a href={`mailto:${r.email}`} className="block break-all hover:underline">{r.email}</a>
@@ -181,7 +201,9 @@ export default function AdminTestSeries() {
                     <span className="block text-xs text-brand-muted mt-0.5">Applied {new Date(r.createdAt).toLocaleDateString('en-IN')}</span>
                   </td>
                   <td className="px-5 py-3">
-                    <span className="block font-mono text-xs break-all">{r.transactionRef}</span>
+                    <span className="block font-semibold">₹{(r.amount ?? 1000).toLocaleString('en-IN')}</span>
+                    <span className="block text-xs text-brand-muted">{r.batchType === 'previous' ? 'Previous batch (C Cube)' : 'New student'}</span>
+                    <span className="block font-mono text-xs break-all mt-0.5">{r.transactionRef}</span>
                     <button type="button" onClick={() => viewScreenshot(r.id)} className="text-xs font-semibold text-brand-navy mt-1 hover:underline">
                       View screenshot
                     </button>

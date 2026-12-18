@@ -96,23 +96,112 @@ export async function sendPaymentRejectedEmail(application, payment) {
 const escapeHtml = (value) =>
   String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 
+const TRUST_WEBSITE_URL = 'https://www.nextgenedutrust.in/'
+const TRUST_LOGO_URL = 'https://www.nextgenedutrust.in/logo.png'
+// Per-exam settings for the test series email. Keys must match the exam names offered in
+// src/routes/testSeries.js (EXAMS). To add an exam, add it there and add an entry here.
+// Any exam without an entry falls back to DEFAULT_TEST_SERIES_CONFIG.
+const DEFAULT_TEST_SERIES_CONFIG = {
+  whatsappUrl: 'https://chat.whatsapp.com/Dx4Qi6RvQ4IEDmD0w63tN5',
+  contacts: [
+    { name: 'Kaavya', phone: '+91 70103 84318' },
+    { name: 'Afsal', phone: '+91 88380 81320' },
+  ],
+}
+const TEST_SERIES_CONFIG = {
+  'AE Examination 2027': { ...DEFAULT_TEST_SERIES_CONFIG },
+}
+const getTestSeriesConfig = (examName) => TEST_SERIES_CONFIG[examName] || DEFAULT_TEST_SERIES_CONFIG
+
+const FONT = "font-family:Arial,Helvetica,sans-serif;"
+
+// Table-based layout with inline styles: the only approach that renders consistently across email clients.
+function emailLayout({ preheader, heading, bodyHtml }) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:0;background:#f4f4f7;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${preheader}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f7;padding:24px 12px;">
+    <tr><td align="center">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:8px;overflow:hidden;border:1px solid #e5e5ea;">
+        <tr><td style="border-top:4px solid #c8102e;padding:28px 32px 16px;text-align:center;">
+          <img src="${TRUST_LOGO_URL}" alt="NextGen Solutions Educational Trust" width="90" style="display:inline-block;height:auto;border:0;" />
+          <div style="${FONT}font-size:15px;font-weight:bold;color:#222;margin-top:10px;letter-spacing:0.3px;">NextGen Solutions Educational Trust</div>
+        </td></tr>
+        <tr><td style="padding:8px 32px 0;${FONT}">
+          <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#111;${FONT}">${heading}</h1>
+          <div style="font-size:15px;line-height:1.6;color:#333;${FONT}">${bodyHtml}</div>
+        </td></tr>
+        <tr><td style="padding:24px 32px 28px;${FONT}font-size:15px;line-height:1.6;color:#333;">
+          With regards,<br /><strong>NextGen Solutions Educational Trust</strong>
+        </td></tr>
+        <tr><td style="background:#fafafa;border-top:1px solid #e5e5ea;padding:16px 32px;text-align:center;${FONT}font-size:12px;line-height:1.5;color:#777;">
+          <a href="${TRUST_WEBSITE_URL}" style="color:#777;">www.nextgenedutrust.in</a><br />
+          This is an automated message regarding your registration.
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`
+}
+
+const detailRow = (label, value) =>
+  `<tr><td style="padding:8px 0;color:#777;width:40%;${FONT}font-size:14px;">${label}</td><td style="padding:8px 0;color:#111;font-weight:bold;${FONT}font-size:14px;">${value}</td></tr>`
+
 export async function sendTestSeriesDecisionEmail(registration) {
   const isVerified = registration.status === 'verified'
+  const name = escapeHtml(registration.fullName)
   const exam = escapeHtml(registration.examName)
+  const txn = escapeHtml(registration.transactionRef)
+  const batchLabel = registration.batchType === 'previous' ? 'Previous Batch AE Students (C Cube)' : 'New Students'
+  const amount = `₹${Number(registration.amount).toLocaleString('en-IN')}`
+  const { whatsappUrl, contacts } = getTestSeriesConfig(registration.examName)
 
-  const body = isVerified
-    ? `<p>Your payment for the <strong>${exam}</strong> test series has been <strong>verified</strong>. Your registration is confirmed.</p>`
-    : `<p>We were unable to verify your payment for the <strong>${exam}</strong> test series. Reason: <strong>${escapeHtml(registration.rejectionReason)}</strong></p>
-       <p>Please contact us so we can help: <a href="${SITE_URL}/contact">${SITE_URL}/contact</a></p>`
+  const detailsTable = (statusLabel, statusColor) => `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0;border-top:1px solid #eee;border-bottom:1px solid #eee;">
+      ${detailRow('Test series', exam)}
+      ${detailRow('Batch', batchLabel)}
+      ${detailRow('Amount paid', amount)}
+      ${detailRow('Transaction number', txn)}
+      ${detailRow('Payment status', `<span style="color:${statusColor};">${statusLabel}</span>`)}
+    </table>`
+
+  const contactList = contacts
+    .map((c) => `<li style="margin:2px 0;">${c.name}: <a href="tel:${c.phone.replace(/\s/g, '')}" style="color:#333;">${c.phone}</a></li>`)
+    .join('')
+
+  const bodyHtml = isVerified
+    ? `<p style="margin:0 0 12px;">Dear ${name},</p>
+       <p style="margin:0 0 12px;">Thank you for registering. Your payment for the <strong>${exam}</strong> test series has been verified, and your registration is confirmed.</p>
+       ${detailsTable('Verified', '#1a7f37')}
+       <h2 style="margin:24px 0 8px;font-size:16px;color:#111;${FONT}">Next step: join the WhatsApp group</h2>
+       <p style="margin:0 0 16px;">Kindly join the group. We will share the test series and daily quiz links there.</p>
+       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 20px;"><tr><td style="background:#25d366;border-radius:6px;">
+         <a href="${whatsappUrl}" style="display:inline-block;padding:12px 24px;${FONT}font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;">Join WhatsApp Group</a>
+       </td></tr></table>
+       <p style="margin:0 0 12px;"><strong>Login details:</strong> to log in to the links we share, use your <strong>email</strong> and your <strong>date of birth</strong> as the password.</p>
+       <h2 style="margin:24px 0 8px;font-size:16px;color:#111;${FONT}">Need help?</h2>
+       <p style="margin:0 0 4px;">If you face any issues, please contact:</p>
+       <ul style="margin:0 0 8px;padding-left:20px;">${contactList}</ul>`
+    : `<p style="margin:0 0 12px;">Dear ${name},</p>
+       <p style="margin:0 0 12px;">We were unable to verify your payment for the <strong>${exam}</strong> test series.</p>
+       ${detailsTable('Not verified', '#c8102e')}
+       <p style="margin:0 0 12px;"><strong>Reason:</strong> ${escapeHtml(registration.rejectionReason)}</p>
+       <p style="margin:0 0 16px;">Please contact us so we can help.</p>
+       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 8px;"><tr><td style="background:#c8102e;border-radius:6px;">
+         <a href="${SITE_URL}/contact" style="display:inline-block;padding:12px 24px;${FONT}font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;">Contact Us</a>
+       </td></tr></table>`
 
   await send({
     to: registration.email,
     subject: isVerified ? 'Your Test Series Registration Is Confirmed' : 'Action Needed: Your Test Series Payment',
-    html: `
-      <p>Dear ${escapeHtml(registration.fullName)},</p>
-      ${body}
-      <p>Transaction number: ${escapeHtml(registration.transactionRef)}</p>
-      <p>${TRUST_SIGNOFF}</p>
-    `,
+    html: emailLayout({
+      preheader: isVerified
+        ? 'Your payment is verified. Join the WhatsApp group to get started.'
+        : 'We could not verify your payment. Please contact us.',
+      heading: isVerified ? 'Registration Confirmed' : 'Payment Could Not Be Verified',
+      bodyHtml,
+    }),
   })
 }

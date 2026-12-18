@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Outlet, NavLink, Navigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import {
@@ -10,14 +10,14 @@ import { enOnly } from '../../i18n/bilingual.js'
 import logo from '../../assests/Logo.webp'
 
 const NAV_ITEMS = [
-  { to: '/admin', label: enOnly('admin.nav.analytics'), icon: LayoutGrid, end: true },
-  { to: '/admin/applications', label: enOnly('admin.nav.applications'), icon: FileText, end: true },
+  { group: 'Overview', to: '/admin', label: enOnly('admin.nav.analytics'), icon: LayoutGrid, end: true },
+  { group: 'Students', to: '/admin/applications', label: enOnly('admin.nav.applications'), icon: FileText, end: true },
   { to: '/admin/applications?status=payment_submitted', label: enOnly('admin.nav.payments'), icon: Wallet },
   { to: '/admin/verification', label: enOnly('admin.nav.verification'), icon: ShieldCheck },
-  { to: '/admin/donations', label: enOnly('admin.nav.donations'), icon: HeartHandshake },
+  { group: 'Finance', to: '/admin/donations', label: enOnly('admin.nav.donations'), icon: HeartHandshake },
   { to: '/admin/test-series', label: 'Test Series', icon: ClipboardList },
   { to: '/admin/expenses', label: enOnly('admin.nav.expenses'), icon: ReceiptIndianRupee },
-  { to: '/admin/staff', label: enOnly('admin.nav.staff'), icon: UsersRound },
+  { group: 'Team', to: '/admin/staff', label: enOnly('admin.nav.staff'), icon: UsersRound },
 ]
 
 export default function AdminLayout() {
@@ -32,7 +32,7 @@ export default function AdminLayout() {
   if (!token) return <Navigate to="/admin/login" replace />
 
   const navLinkClasses = ({ isActive }) =>
-    `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+    `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
       isActive ? 'bg-brand-navy text-white' : 'text-white/60 hover:bg-white/5 hover:text-white'
     }`
 
@@ -69,11 +69,11 @@ export default function AdminLayout() {
       )}
 
       <aside
-        className={`w-64 shrink-0 bg-brand-text text-white flex flex-col fixed md:sticky top-0 h-screen overflow-y-auto z-50 transition-transform duration-200 ease-out ${
+        className={`w-64 shrink-0 bg-brand-text text-white flex flex-col fixed md:sticky top-0 h-screen overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden z-50 transition-transform duration-200 ease-out ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         } md:translate-x-0`}
       >
-        <div className="flex items-center justify-between gap-3 px-5 py-6">
+        <div className="flex items-center justify-between gap-3 px-5 py-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center shrink-0">
               <img src={logo} alt="" className="w-7 h-7 object-contain" />
@@ -93,16 +93,21 @@ export default function AdminLayout() {
           </button>
         </div>
 
-        <nav className="flex-1 px-3 space-y-1">
-          {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end} className={navLinkClasses} onClick={() => setMobileOpen(false)}>
-              <Icon className="w-4.5 h-4.5 shrink-0" />
-              {label}
-            </NavLink>
+        <nav className="flex-1 px-3 pb-2 space-y-0.5">
+          {NAV_ITEMS.map(({ group, to, label, icon: Icon, end }) => (
+            <Fragment key={to}>
+              {group && (
+                <p className="px-3 pt-2.5 pb-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.15em] text-white/35">{group}</p>
+              )}
+              <NavLink to={to} end={end} className={navLinkClasses} onClick={() => setMobileOpen(false)}>
+                <Icon className="w-4.5 h-4.5 shrink-0" />
+                {label}
+              </NavLink>
+            </Fragment>
           ))}
         </nav>
 
-        <div className="px-3 pb-5 pt-3 border-t border-white/10 space-y-1">
+        <div className="px-3 pb-3 pt-2 border-t border-white/10 space-y-1">
           <NavLink to="/admin/support" className={navLinkClasses} onClick={() => setMobileOpen(false)}>
             <HelpCircle className="w-4.5 h-4.5 shrink-0" />
             {enOnly('admin.nav.support')}

@@ -422,6 +422,8 @@ model TestSeriesRegistration {
   email          String
   whatsapp       String
   examName       String
+  batchType      String   @default("new")
+  amount         Int      @default(1000)
   dob            String
   transactionRef String   @unique
   screenshotPath String

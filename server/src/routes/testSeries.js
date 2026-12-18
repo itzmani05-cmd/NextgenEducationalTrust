@@ -11,6 +11,9 @@ import { getSupabaseAdmin, STORAGE_BUCKET } from '../supabaseAdmin.js'
 const router = Router()
 
 const EXAMS = ['AE Examination 2027']
+// Fee per batch type, in rupees. The amount is always taken from here, never from the client.
+// Keep in sync with BATCH_OPTIONS in src/pages/TestSeries.jsx.
+const BATCH_FEES = { new: 1000, previous: 500 }
 const EXTENSIONS = { 'image/png': 'png', 'image/jpeg': 'jpg' }
 
 const limiter = rateLimit({
@@ -39,6 +42,7 @@ router.post('/', limiter, receiveScreenshot, async (req, res) => {
     email: clean('email'),
     whatsapp: clean('whatsapp'),
     examName: clean('examName'),
+    batchType: clean('batchType'),
     dob: clean('dob'),
     transactionRef: clean('transactionRef'),
   }
@@ -47,6 +51,7 @@ router.post('/', limiter, receiveScreenshot, async (req, res) => {
   if (!/^\S+@\S+\.\S+$/.test(data.email)) return res.status(400).json({ error: 'A valid email address is required.' })
   if (!/^\d{10}$/.test(data.whatsapp)) return res.status(400).json({ error: 'A valid 10-digit WhatsApp number is required.' })
   if (!EXAMS.includes(data.examName)) return res.status(400).json({ error: 'Select an exam.' })
+  if (!(data.batchType in BATCH_FEES)) return res.status(400).json({ error: 'Select a batch type.' })
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data.dob)) return res.status(400).json({ error: 'Date of birth is required.' })
   if (!data.transactionRef) return res.status(400).json({ error: 'Transaction number is required.' })
   if (!EXTENSIONS[req.file?.mimetype]) return res.status(400).json({ error: 'Upload a PNG or JPEG payment screenshot.' })
@@ -60,7 +65,7 @@ router.post('/', limiter, receiveScreenshot, async (req, res) => {
     if (error) throw error
 
     try {
-      await prisma.testSeriesRegistration.create({ data: { ...data, screenshotPath } })
+      await prisma.testSeriesRegistration.create({ data: { ...data, amount: BATCH_FEES[data.batchType], screenshotPath } })
     } catch (err) {
       await supabase.storage.from(STORAGE_BUCKET).remove([screenshotPath])
       if (err.code === 'P2002') {
