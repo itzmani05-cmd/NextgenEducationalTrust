@@ -12,7 +12,7 @@ const EXAM_OPTIONS = [{ value: 'AE Examination 2027', label: 'AE Examination 202
 // Fees in rupees. The server sets the real amount from batchType; keep in sync with BATCH_FEES in server/src/routes/testSeries.js.
 const BATCH_OPTIONS = [
   { value: 'new', label: 'New Students', fee: 1000 },
-  { value: 'previous', label: 'Previous Batch AE Students (C Cube)', fee: 500 },
+  { value: 'previous', label: 'Previous Batch AE Students (C³)', fee: 500 },
 ]
 const MAX_SCREENSHOT_SIZE = 5 * 1024 * 1024
 

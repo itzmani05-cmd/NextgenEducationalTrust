@@ -202,7 +202,7 @@ export default function AdminTestSeries() {
                   </td>
                   <td className="px-5 py-3">
                     <span className="block font-semibold">₹{(r.amount ?? 1000).toLocaleString('en-IN')}</span>
-                    <span className="block text-xs text-brand-muted">{r.batchType === 'previous' ? 'Previous batch (C Cube)' : 'New student'}</span>
+                    <span className="block text-xs text-brand-muted">{r.batchType === 'previous' ? 'Previous batch (C³)' : 'New student'}</span>
                     <span className="block font-mono text-xs break-all mt-0.5">{r.transactionRef}</span>
                     <button type="button" onClick={() => viewScreenshot(r.id)} className="text-xs font-semibold text-brand-navy mt-1 hover:underline">
                       View screenshot

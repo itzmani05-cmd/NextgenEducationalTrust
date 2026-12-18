@@ -154,7 +154,7 @@ export async function sendTestSeriesDecisionEmail(registration) {
   const name = escapeHtml(registration.fullName)
   const exam = escapeHtml(registration.examName)
   const txn = escapeHtml(registration.transactionRef)
-  const batchLabel = registration.batchType === 'previous' ? 'Previous Batch AE Students (C Cube)' : 'New Students'
+  const batchLabel = registration.batchType === 'previous' ? 'Previous Batch AE Students (C³)' : 'New Students'
   const amount = `₹${Number(registration.amount).toLocaleString('en-IN')}`
   const { whatsappUrl, contacts } = getTestSeriesConfig(registration.examName)
 
