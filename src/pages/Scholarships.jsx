@@ -1,6 +1,7 @@
 import SEO from '../components/SEO.jsx'
 import { breadcrumbSchema } from '../seo/schema.js'
 import HeroSection from '../components/platform/HeroSection.jsx'
+import TestSeriesStepsSection from '../components/platform/TestSeriesStepsSection.jsx'
 import FocusSection from '../components/platform/FocusSection.jsx'
 import ProgramsSection from '../components/platform/ProgramsSection.jsx'
 import ObjectiveSection from '../components/platform/ObjectiveSection.jsx'
@@ -21,6 +22,7 @@ export default function Scholarships() {
         ])}
       />
       <HeroSection />
+      <div data-reveal><TestSeriesStepsSection /></div>
       <div data-reveal><ObjectiveSection /></div>
       <div data-reveal><FocusSection /></div>
       <div data-reveal><ProgramsSection /></div>
