@@ -3,7 +3,6 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext.jsx'
 import Layout from './components/Layout.jsx'
 
-const Dashboard = lazy(() => import('./pages/Dashboard.jsx'))
 const C3Platform = lazy(() => import('./pages/Scholarships.jsx'))
 const Events = lazy(() => import('./pages/Events.jsx'))
 const Apply = lazy(() => import('./pages/Apply.jsx'))
@@ -58,7 +57,7 @@ function App() {
     <Suspense fallback={<RouteFallback />}>
       <Routes className="px-15">
         <Route element={<AuthProvider><Layout /></AuthProvider>}>
-          <Route path="/" element={<Dashboard />} />
+          <Route path="/" element={<Navigate to="/platform" replace />} />
           <Route path="/platform" element={<C3Platform />} />
           <Route path="/benefits" element={<Navigate to="/platform" replace />} />
           <Route path="/events" element={<Events />} />

@@ -27,7 +27,7 @@ export default function HeroSection() {
               to="/apply"
               className="inline-flex items-center gap-2 bg-brand-rust text-white px-6 py-3.5 rounded-lg text-sm font-semibold border border-brand-rust hover:bg-brand-rustDark transition-colors"
             >
-              Apply for Exams <ArrowRight className="w-4 h-4" />
+              Apply for Courses<ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               to="/test-series"
